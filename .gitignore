@@ -1,0 +1,5 @@
+*.log
+images/
+test/
+*.dat
+testimages.tar.gz
