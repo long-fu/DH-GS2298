@@ -20,20 +20,7 @@ MCU 升级
 ## 启动容器
 
 ```sh
-docker run -it -d --shm-size=5g \
-    --name mindie-env \
-    --device=/dev/davinci_manager:rwm \
-    --device=/dev/hisi_hdc:rwm \
-    --device=/dev/devmm_svm:rwm \
-    --device=/dev/davinci0:rwm \
-    --device=/dev/davinci1:rwm \
-    --device=/dev/davinci2:rwm \
-    --device=/dev/davinci3:rwm \    
-    -v /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro \
-    -v /usr/local/Ascend/firmware/:/usr/local/Ascend/firmware:ro \
-    -v /usr/local/sbin:/usr/local/sbin:ro \
-    -v /home/haoshuai/weights:/data-weights:ro \
-    swr.cn-south-1.myhuaweicloud.com/ascendhub/mindie:2.3.0-300I-Duo-py311-openeuler24.03-lts bash
+
 ```
 
 ## 配置
@@ -49,7 +36,7 @@ setenforce 0
 systemctl status firewalld
 
 # 永久开放端口
-firewall-cmd --permanent --add-port=8080/tcp
+firewall-cmd --permanent --add-port=8000/tcp
 
 # 重载规则
 firewall-cmd --reload
@@ -58,11 +45,27 @@ firewall-cmd --reload
 firewall-cmd --list-ports
 ```
 
+## MindIE
+
 ```sh
+# 启动容器
+docker run -it -d --shm-size=5g \
+    --name mindie-env \
+    --device=/dev/davinci_manager:rwm \
+    --device=/dev/hisi_hdc:rwm \
+    --device=/dev/devmm_svm:rwm \
+    --device=/dev/davinci0:rwm \
+    --device=/dev/davinci1:rwm \
+    --device=/dev/davinci2:rwm \
+    --device=/dev/davinci3:rwm \    
+    -v /usr/local/Ascend/driver:/usr/local/Ascend/driver:ro \
+    -v /usr/local/Ascend/firmware/:/usr/local/Ascend/firmware:ro \
+    -v /usr/local/sbin:/usr/local/sbin:ro \
+    -v /home/haoshuai/weights:/data-weights:ro \
+    swr.cn-south-1.myhuaweicloud.com/ascendhub/mindie:2.3.0-300I-Duo-py311-openeuler24.03-lts bash
 
 # 容器中
 cd $MIES_INSTALL_PATH/..
-
 
 chmod 750 mindie-service
 chmod -R 550 mindie-service/bin
@@ -87,8 +90,66 @@ vim config.json
 
 cd $MIES_INSTALL_PATH
 source set_env.sh
-
-
-
+export MINDIE_LOG_TO_STDOUT="true"
 ./bin/mindieservice_daemon
+```
+
+## VLLM ascend
+
+```sh
+# 启动容器
+export IMAGE=quay.io/ascend/vllm-ascend:v0.15.0rc1-310p-openeuler
+
+docker run --rm \
+--name vllm-ascend \
+--shm-size=5g \
+--net=host \
+--device /dev/davinci0 \
+--device /dev/davinci1 \
+--device /dev/davinci2 \
+--device /dev/davinci3 \
+--device /dev/davinci_manager \
+--device /dev/devmm_svm \
+--device /dev/hisi_hdc \
+-v /usr/local/dcmi:/usr/local/dcmi \
+-v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi \
+-v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
+-v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info \
+-v /etc/ascend_install.info:/etc/ascend_install.info \
+-v /root/.cache:/root/.cache \
+-v /home/haoshuai/weights:/data-weights:ro \
+-it $IMAGE bash
+
+# 启动服务器
+#!/bin/sh
+# if os is Ubuntu
+apt update
+apt install libjemalloc2 
+# if os is openEuler
+yum update
+yum install jemalloc
+# Add the LD_PRELOAD environment variable
+if [ -f /usr/lib/aarch64-linux-gnu/libjemalloc.so.2 ]; then
+    # On Ubuntu, first install with `apt install libjemalloc2`
+    export LD_PRELOAD=/usr/lib/aarch64-linux-gnu/libjemalloc.so.2:$LD_PRELOAD
+elif [ -f /usr/lib64/libjemalloc.so.2 ]; then
+    # On openEuler, first install with `yum install jemalloc`
+    export LD_PRELOAD=/usr/lib64/libjemalloc.so.2:$LD_PRELOAD
+fi
+# Enable the AIVector core to directly schedule ROCE communication
+export HCCL_OP_EXPANSION_MODE="AIV"
+# Set vLLM to Engine V1
+export VLLM_USE_V1=1
+
+vllm serve Qwen2.5-VL-7B-Instruct \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --async-scheduling \
+    --tensor-parallel-size 4 \
+    --max-model-len 30000 \
+    --max-num-batched-tokens 50000 \
+    --max-num-seqs 30 \
+    --no-enable-prefix-caching \
+    --trust-remote-code \
+    --dtype bfloat16
 ```

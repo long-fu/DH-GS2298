@@ -11,11 +11,11 @@ import shutil
 import random
 json_str = '''
 {
-    "model": "qwen2.5_vl_3b",
+    "model": "qwen2.5-vl-7b",
     "messages": [
         {
             "role": "system",
-            "content": "你是一个图像识别专家，专门用于安放情况图片识别。"
+            "content": "你是一个图像识别专家。"
         },
         {
             "role": "user",
@@ -29,14 +29,11 @@ json_str = '''
                     "type": "image_url",
                     "image_url": {
                         "url": "/home/azurengine/code/HuaweiWork/images/2001912779719720960.jpg"
-                    },
-                    "min_pixels": 50176,
-                    "max_pixels": 50176
+                    }
                 }
             ]
         }
     ],
-    "max_tokens": 512,
     "stream": false
 }
 '''
