@@ -9,13 +9,22 @@ from concurrent.futures import ThreadPoolExecutor,as_completed
 from pathlib import Path
 import shutil
 import random
+import logging
+
+MAX_CONCURRENT = 21
+
+logging.basicConfig(level=logging.INFO, format='%(levelname)s - %(message)s',
+                    handlers=[logging.FileHandler(f"300Iduo-qwen2.5-vl-7b-{MAX_CONCURRENT}c.log"), logging.StreamHandler()])
+
+logger = logging.getLogger(__name__)
+
 json_str = '''
 {
     "model": "qwen2.5-vl-7b",
     "messages": [
         {
             "role": "system",
-            "content": "你是一个图像识别专家。"
+            "content": "你是一个图像视觉专家。"
         },
         {
             "role": "user",
@@ -23,7 +32,7 @@ json_str = '''
 
                 {
                     "type": "text",
-                    "text": "识别到图中是否存在火焰，存在回答```有```,否则```无```。"
+                    "text": "识别图中是否存在火焰，存在回答'有',不存在回答'无'。"
                 },
                 {
                     "type": "image_url",
@@ -72,11 +81,11 @@ def request_openai(image_path:str):
         try:
             answer = response_json["choices"][0]["message"]["content"]
         except KeyError:
-            return image_name,f"{t1}",delta.total_seconds(),r.status_code,None
+            return image_path,f"{t1}",delta.total_seconds(),r.status_code,None
         
         
         p = Path(image_path)
-        out_path = f"{p.parent}".replace("images","test_out_213_30_32b/images")
+        out_path = f"{p.parent}".replace("20260121","300-iduo-qwen2.5-vl-7b_out")
         out_name = ""
         if len(answer) != 1:
             out_name = f"{p.stem}_other{p.suffix}"
@@ -90,11 +99,11 @@ def request_openai(image_path:str):
             max_delta = delta.total_seconds()
         if min_delta > delta.total_seconds():
             min_delta = delta.total_seconds()
-        return out_file,r.status_code,answer,f'{delta}'
+        return out_file,r.status_code,answer,f'{t1}',f'{delta.total_seconds()}'
 file_list = []
 
 
-file_path = '/home/haoshuai/code/DH-GS2298/images'
+file_path = '/home/haoshuai/code/DH-GS2298/20260121'
 
 
 for path, dirs, names in os.walk(file_path):
@@ -109,11 +118,20 @@ for path, dirs, names in os.walk(file_path):
 
 random.shuffle(file_list)
 
-# image_file = "/home/haoshuai/code/DH-GS2298/images/公开数据-无火焰/1ca59d4746269b8b2b6123c381499bdc.jpg"
+
+file_file_list = [file_list[i:i + MAX_CONCURRENT] for i in range(0, len(file_list), MAX_CONCURRENT)]
+
+for file_images in file_file_list:
+    with ThreadPoolExecutor(max_workers=MAX_CONCURRENT) as executor:
+        future_to_file = {executor.submit(request_openai, file_image): file_image for file_image in file_images}
+        for future in as_completed(future_to_file):
+            file_image = future_to_file[future]
+            try:
+                result = future.result()
+                logger.info(result)
+            except Exception as exc:
+                logger.error(f"文件: {file_image} 生成异常: {exc}")
+
+# image_file = "/home/haoshuai/code/DH-GS2298/images/公开数据-无火焰/e63f7cb0fba1d8d1655344711c32654f.jpeg"
 # r = request_openai(image_file)
 # print(r)
-for file_item in file_list:
-    r = request_openai(file_item)
-    print(r)
-    # break
-print(f"max_delta: {max_delta}, min_delta: {min_delta}")
