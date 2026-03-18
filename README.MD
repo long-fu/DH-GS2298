@@ -5,13 +5,20 @@
 ## 配置系统
 
 [系统下载 openEuler 24.03 LTS](https://www.openeuler.openatom.cn/zh/download/?archive=true)
+
 [Computing Component iDriver](https://support.huawei.com/enterprise/zh/management-software/computing-component-idriver-pid-259488843)
+
 [openEuler 24.03 LTS安装指导](https://docs.openeuler.openatom.cn/zh/docs/24.03_LTS/docs/Installation/%E5%AE%89%E8%A3%85%E6%8C%87%E5%AF%BC.html)
+
 [openEuler 24.03 LTS 操作系统 安装指导书（鲲鹏920处理器）01](https://support.huawei.com/enterprise/zh/doc/EDOC1100464351/70421393?idPath=23710424|251364417|251364851|254884035|259488843)
+
 
 ### 固件 驱动 MCU
 
+[驱动下载](https://www.hiascend.com/hardware/firmware-drivers/community?product=2&model=17&cann=All&driver=Ascend+HDK+25.5.1)
+
 [Atlas 中心推理卡 25.5.0 NPU驱动和固件安装指南 01](https://support.huawei.com/enterprise/zh/doc/EDOC1100540369/ccc2f08e?idPath=23710424|251366513|22892968|252309139|252823107#ZH-CN_TOPIC_0000002510324057)
+
 [Atlas 中心推理卡 25.2.0 npu-smi 命令参考 03](https://support.huawei.com/enterprise/zh/doc/EDOC1100493495/f7f4c5e4)
 
 MCU 升级
@@ -26,6 +33,19 @@ MCU 升级
 ## 配置
 
 ```sh
+
+/etc/sysconfig/network-scripts
+
+
+# BOOTPROTO=static
+# ONBOOT=yes
+# IPADDR=192.168.1.100
+# NETMASK=255.255.255.0
+# GATEWAY=192.168.1.1
+# DNS1=8.8.8.8
+
+systemctl restart NetworkManager  # 或 systemctl restart network
+
 # SELinux 拦截（欧拉默认开启）
 
 getenforce
@@ -153,3 +173,25 @@ vllm serve Qwen2.5-VL-7B-Instruct \
     --trust-remote-code \
     --dtype bfloat16
 ```
+git+https://github.com/huggingface/transformers.git
+numpy==1.25.0
+pip install git+https://github.com/huggingface/transformers.git
+
+pip install numpy==1.25.0 -i  https://pypi.tuna.tsinghua.edu.cn/simple/
+
+pip download \
+numpy==1.25.0 \
+-d packages \
+-i https://pypi.tuna.tsinghua.edu.cn/simple
+
+pip download \
+"git+https://github.com/huggingface/transformers.git" \
+-d packages \
+-i https://pypi.tuna.tsinghua.edu.cn/simple
+
+pip download --python-version 310 \
+-r requirements.txt\
+-d offline_packages \
+-i https://pypi.tuna.tsinghua.edu.cn/simple
+
+pip install --no-index --find-links=. numpy==1.25.0 transformers
