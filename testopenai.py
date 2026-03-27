@@ -54,7 +54,7 @@ json_temp = json.loads(json_str)
 # file_path= '/home/azurengine/code/t-bhvir_edge/Detection/tool/eci'
 
 
-url = "http://192.168.8.30:1025/v1/chat/completions"
+url = "http://192.168.8.31:1025/v1/chat/completions"
 
 max_delta = 0
 min_delta = 100000
@@ -100,38 +100,38 @@ def request_openai(image_path:str):
         if min_delta > delta.total_seconds():
             min_delta = delta.total_seconds()
         return out_file,r.status_code,answer,f'{t1}',f'{delta.total_seconds()}'
-file_list = []
+# file_list = []
 
 
-file_path = '/home/haoshuai/code/DH-GS2298/20260121'
+# file_path = '/home/haoshuai/code/DH-GS2298/20260121'
 
 
-for path, dirs, names in os.walk(file_path):
-    for name in names:
-        file_item = os.path.join(path, name)
-        path_item = Path(file_item)
-        if(path_item.suffix != '.db'):      
-            file_list.append(file_item)
-        pass
-    pass
+# for path, dirs, names in os.walk(file_path):
+#     for name in names:
+#         file_item = os.path.join(path, name)
+#         path_item = Path(file_item)
+#         if(path_item.suffix != '.db'):      
+#             file_list.append(file_item)
+#         pass
+#     pass
 
 
-random.shuffle(file_list)
+# random.shuffle(file_list)
 
 
-file_file_list = [file_list[i:i + MAX_CONCURRENT] for i in range(0, len(file_list), MAX_CONCURRENT)]
+# file_file_list = [file_list[i:i + MAX_CONCURRENT] for i in range(0, len(file_list), MAX_CONCURRENT)]
 
-for file_images in file_file_list:
-    with ThreadPoolExecutor(max_workers=MAX_CONCURRENT) as executor:
-        future_to_file = {executor.submit(request_openai, file_image): file_image for file_image in file_images}
-        for future in as_completed(future_to_file):
-            file_image = future_to_file[future]
-            try:
-                result = future.result()
-                logger.info(result)
-            except Exception as exc:
-                logger.error(f"文件: {file_image} 生成异常: {exc}")
+# for file_images in file_file_list:
+#     with ThreadPoolExecutor(max_workers=MAX_CONCURRENT) as executor:
+#         future_to_file = {executor.submit(request_openai, file_image): file_image for file_image in file_images}
+#         for future in as_completed(future_to_file):
+#             file_image = future_to_file[future]
+#             try:
+#                 result = future.result()
+#                 logger.info(result)
+#             except Exception as exc:
+#                 logger.error(f"文件: {file_image} 生成异常: {exc}")
 
-# image_file = "/home/haoshuai/code/DH-GS2298/images/公开数据-无火焰/e63f7cb0fba1d8d1655344711c32654f.jpeg"
-# r = request_openai(image_file)
-# print(r)
+image_file = "/home/haoshuai/code/DH-GS2298/anselmo7511-squirrel-9749860_1280.jpg"
+r = request_openai(image_file)
+print(r)

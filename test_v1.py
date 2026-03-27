@@ -7,7 +7,7 @@ API_KEY = "sk-xxxx"
 IMAGE_DIR = "./test/256_ObjectCategories/001.ak47"
 MODEL = "qwen2.5_vl_3b"
 
-url = "http://192.168.8.30:1025/v1/chat/completions"
+url = "http://192.168.8.31:1025/v1/chat/completions"
 
 # headers = {
 #     "Content-Type": "application/json",

@@ -9,32 +9,24 @@ import os
 # image_base64 = img_to_base64("test.jpg")
 
 payload = {
-    "model": "qwen25vl_7b",
+    "model": "Qwen3-32B",
     "messages": [
         {
             "role": "user",
-            "content": [
-                {"type": "text", "text": "请描述这张图片的内容。"},
-                {
-                    "type": "image_url",
-                    "image_url": {
-                        "url": "https://help-static-aliyun-doc.aliyuncs.com/file-manage-files/zh-CN/20241022/emyrja/dog_and_girl.jpeg"
-                    }
-                }
-            ]
+            "content": "你好，你是什么模型"
         }
     ]
 }
 
 resp = requests.post(
-    "http://192.168.8.30:1025/v1/chat/completions",
+    "http://192.168.1.118:1025/v1/chat/completions",
     headers={
         "Content-Type": "application/json"
     },
     json=payload,
     timeout=30
 )
-print(resp.status_code)
+print(resp.status_code,resp.text)
 
 
 

@@ -173,6 +173,9 @@ vllm serve Qwen2.5-VL-7B-Instruct \
     --trust-remote-code \
     --dtype bfloat16
 ```
+
+./bin/mindieservice_daemon
+Qwen3-32B
 git+https://github.com/huggingface/transformers.git
 numpy==1.25.0
 pip install git+https://github.com/huggingface/transformers.git
