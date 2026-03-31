@@ -4,3 +4,4 @@ test/
 *.dat
 testimages.tar.gz
 test_log_0302/*
+build/
