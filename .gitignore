@@ -5,3 +5,8 @@ test/
 testimages.tar.gz
 test_log_0302/*
 build/
+docker_images/logs/
+docker_images/security/
+.vscode/
+.cache/
+docker_images/conf/

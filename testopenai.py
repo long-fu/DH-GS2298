@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 json_str = '''
 {
-    "model": "qwen2.5-vl-7b",
+    "model": "Qwen2.5-VL-32B-Instruct",
     "messages": [
         {
             "role": "system",
@@ -54,7 +54,7 @@ json_temp = json.loads(json_str)
 # file_path= '/home/azurengine/code/t-bhvir_edge/Detection/tool/eci'
 
 
-url = "http://192.168.8.31:1025/v1/chat/completions"
+url = "http://192.168.8.32:1025/v1/chat/completions"
 
 max_delta = 0
 min_delta = 100000

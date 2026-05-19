@@ -9,7 +9,7 @@ import os
 # image_base64 = img_to_base64("test.jpg")
 
 payload = {
-    "model": "Qwen3-32B",
+    "model": "Qwen2.5-VL-32B-Instruct",
     "messages": [
         {
             "role": "user",
