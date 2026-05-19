@@ -40,5 +40,4 @@ rsync -avz --progress --stats --info=progress2 --partial root@192.168.1.118:/hom
 rsync -avz --progress --stats --info=progress2 --partial root@192.168.1.118:/home/haoshuai/weights/Qwen3.6-27B/ ./Qwen3.6-27B/ 
 rsync -avz --progress --stats --info=progress2 --partial root@192.168.1.118:/home/haoshuai/weights/Qwen3.6-35B-A3B/ ./Qwen3.6-35B-A3B/
 
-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
 ```
